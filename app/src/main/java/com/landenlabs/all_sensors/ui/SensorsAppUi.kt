@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ShowChart
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.Settings
@@ -29,7 +30,7 @@ import com.landenlabs.all_sensors.ui.theme.SensorsTheme
 
 enum class Tab(val label: String, val icon: ImageVector) {
     LIVE("Live", Icons.Default.Sensors), CHARTS("Charts", Icons.AutoMirrored.Filled.ShowChart), MAP("Map", Icons.Default.Map),
-    HISTORY("History", Icons.Default.History), SETTINGS("Settings", Icons.Default.Settings)
+    HISTORY("History", Icons.Default.History), SETTINGS("Settings", Icons.Default.Settings), ABOUT("About", Icons.Default.Info)
 }
 
 @Composable
@@ -56,6 +57,7 @@ fun SensorsAppUi(vm: AppViewModel) {
                         Tab.MAP -> MapScreen(vm)
                         Tab.HISTORY -> HistoryScreen(vm) { tab = Tab.MAP }
                         Tab.SETTINGS -> SettingsScreen(vm)
+                        Tab.ABOUT -> AboutScreen(vm)
                     }
                 }
             }

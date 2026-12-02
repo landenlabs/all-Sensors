@@ -30,6 +30,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // docs/privacy.html is the single source for the web (GitHub Pages) and the in-app policy.
+    sourceSets.getByName("main").assets.srcDir("../docs")
+
     buildFeatures {
         compose = true
         buildConfig = true

@@ -5,6 +5,9 @@ strip charts and a map. Pressure comes first: sea-level / station / altitude vie
 tendency, and a wall-barometer **Glance** dial. It also logs battery temperature and level, light
 (lux), sound level (dB), and GPS speed, elevation and slope.
 
+Source: <https://github.com/landenlabs/all-Sensors>. Privacy policy: [docs/privacy.html](docs/privacy.html)
+(published with GitHub Pages and bundled in the app's About tab).
+
 See [DESIGN.md](DESIGN.md) for screens, collection, storage, accessibility and the roadmap, and
 `design/mockups/` for the original HTML/PNG mockups.
 
