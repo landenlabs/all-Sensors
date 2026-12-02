@@ -1,0 +1,81 @@
+/* all-Sensors mockups — shared frame + theme tokens (palette carried over from all-DevPages) */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Roboto", -apple-system, "Helvetica Neue", sans-serif; background: #dfe3e8; padding: 28px 32px; color: #1b1f24; }
+h1 { font-size: 26px; font-weight: 600; margin-bottom: 4px; }
+.sub { font-size: 14px; color: #555; margin-bottom: 22px; max-width: 1180px; line-height: 1.45; }
+.row-of { display: flex; gap: 34px; align-items: flex-start; flex-wrap: wrap; }
+.cap { text-align: center; font-size: 13px; color: #444; margin-top: 10px; width: 360px; line-height: 1.4; }
+.mono, .v { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+svg { display: block; }
+
+/* ---------- theme tokens ---------- */
+.dark {
+  --bg:#0f1514; --on:#dde4e2; --on2:#bec9c6; --dim:#889391; --card:#1b2120; --card2:#252b2a; --line:#2c3433;
+  --pri:#84d5c7; --onpri:#003731; --pric:#005047; --onpric:#a0f2e3; --nav:#171d1c; --navon:#2f4a46;
+  --rec:#ff6e6e; --map-land:#1e2624; --map-road:#3a4644; --map-water:#1b3a4a; --map-park:#1f3a2a; --map-label:#7c8a88;
+  --c-press:#ffb74d; --c-btemp:#ef7a85; --c-bpct:#81c784; --c-lux:#fff176; --c-db:#c3a6ff; --c-speed:#64b5f6; --c-elev:#4dd0e1; --c-slope:#bcaaa4;
+  --lw: 2px;
+}
+.light {
+  --bg:#f6faf9; --on:#172322; --on2:#3f4947; --dim:#6f7977; --card:#ffffff; --card2:#eaf0ee; --line:#dde6e4;
+  --pri:#0e6b60; --onpri:#fff; --pric:#b9e5dd; --onpric:#00201c; --nav:#eaf0ee; --navon:#b9e5dd;
+  --rec:#c62828; --map-land:#eef0ea; --map-road:#ffffff; --map-water:#aad3df; --map-park:#c8e6c0; --map-label:#6a706a;
+  --c-press:#b35c00; --c-btemp:#c2185b; --c-bpct:#2e7d32; --c-lux:#8d6e00; --c-db:#6a3fc1; --c-speed:#1565c0; --c-elev:#00838f; --c-slope:#6d4c41;
+  --lw: 2px;
+}
+.hc-dark {
+  --bg:#000; --on:#fff; --on2:#f0f0f0; --dim:#d0d0d0; --card:#121212; --card2:#2c2c2c; --line:#5a5a5a;
+  --pri:#ffe24d; --onpri:#000; --pric:#ffe24d; --onpric:#000; --nav:#000; --navon:#ffe24d;
+  --rec:#ff5252; --map-land:#000; --map-road:#8a8a8a; --map-water:#003a66; --map-park:#003d00; --map-label:#fff;
+  --c-press:#ffe24d; --c-btemp:#ff8a80; --c-bpct:#69f0ae; --c-lux:#ffffff; --c-db:#ea80fc; --c-speed:#80d8ff; --c-elev:#84ffff; --c-slope:#ffd180;
+  --lw: 3.5px;
+}
+.hc-light {
+  --bg:#fff; --on:#000; --on2:#111; --dim:#333; --card:#fff; --card2:#e6e6e6; --line:#000;
+  --pri:#00307f; --onpri:#fff; --pric:#00307f; --onpric:#fff; --nav:#fff; --navon:#00307f;
+  --rec:#8c0009; --map-land:#fff; --map-road:#000; --map-water:#7fb2ff; --map-park:#9ee59e; --map-label:#000;
+  --c-press:#00307f; --c-btemp:#8c0009; --c-bpct:#005a00; --c-lux:#5a3d00; --c-db:#4a0080; --c-speed:#003c8f; --c-elev:#005662; --c-slope:#3e2723;
+  --lw: 3.5px;
+}
+
+/* ---------- device frames ---------- */
+.phone { width: 360px; height: 760px; border-radius: 40px; border: 10px solid #111; overflow: hidden; position: relative;
+  box-shadow: 0 18px 40px rgba(0,0,0,.25); display: flex; flex-direction: column; background: var(--bg); color: var(--on); }
+.tablet { width: 1180px; height: 740px; border-radius: 28px; border: 12px solid #111; overflow: hidden; position: relative;
+  box-shadow: 0 18px 40px rgba(0,0,0,.25); display: flex; flex-direction: column; background: var(--bg); color: var(--on); }
+.status { height: 28px; display: flex; justify-content: space-between; align-items: center; padding: 0 18px; font-size: 12px; font-weight: 500; flex: none; color: var(--on2); }
+.screen { flex: 1; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+.gesture { height: 18px; display: flex; justify-content: center; align-items: center; flex: none; color: var(--on2); }
+.gesture::after { content: ""; width: 110px; height: 4px; border-radius: 2px; background: currentColor; opacity: .5; }
+
+/* ---------- common app chrome ---------- */
+.top { display: flex; align-items: center; gap: 10px; padding: 8px 16px 6px; }
+.top .t { font-size: 24px; font-weight: 500; flex: 1; }
+.top .t small { display: block; font-size: 12px; color: var(--dim); font-weight: 400; margin-top: 1px; }
+.ico { width: 34px; height: 34px; border-radius: 17px; display: grid; place-items: center; font-size: 17px; color: var(--on2); }
+.rec { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--rec); color: var(--rec); border-radius: 10px; padding: 3px 9px; font-size: 12px; font-weight: 600; letter-spacing: .4px; }
+.rec::before { content: ""; width: 8px; height: 8px; border-radius: 4px; background: var(--rec); }
+.chips { display: flex; gap: 6px; padding: 4px 16px 8px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; font-size: 12px; color: var(--on2); }
+.chip.on { background: var(--pric); border-color: var(--pric); color: var(--onpric); font-weight: 600; }
+.nav { display: flex; background: var(--nav); padding: 8px 4px 6px; flex: none; }
+.nav div { flex: 1; text-align: center; font-size: 11px; color: var(--on2); }
+.nav .i { width: 56px; height: 30px; border-radius: 15px; margin: 0 auto 3px; display: grid; place-items: center; font-size: 16px; }
+.nav .on .i { background: var(--navon); }
+.nav .on { color: var(--on); font-weight: 600; }
+.hc-dark .nav .on .i, .hc-light .nav .on .i { color: var(--onpri); }
+.hc-dark .nav, .hc-light .nav { border-top: 2px solid var(--on); }
+
+.card { background: var(--card); border-radius: 20px; }
+.hc-dark .card, .hc-light .card { border: 2px solid var(--on); }
+
+/* strip chart blocks */
+.strip { padding: 6px 14px 2px; }
+.strip .hd { display: flex; align-items: baseline; gap: 6px; font-size: 13px; color: var(--on2); }
+.strip .hd b { font-weight: 500; color: var(--on); }
+.strip .hd .v { margin-left: auto; font-size: 13px; color: var(--on); }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 2px; }
+.axis { font-size: 10px; fill: var(--dim); font-family: Menlo, monospace; }
+.hc-dark .axis, .hc-light .axis { font-size: 11.5px; fill: var(--on); }
+.info { position: absolute; background: var(--card2); color: var(--on); border-radius: 12px; padding: 6px 10px; font-size: 12px; line-height: 1.45; box-shadow: 0 4px 14px rgba(0,0,0,.25); pointer-events: none; }
+.note { font-size: 12.5px; color: #444; line-height: 1.5; max-width: 360px; }

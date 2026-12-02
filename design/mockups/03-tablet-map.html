@@ -1,0 +1,69 @@
+<!doctype html><html><head><meta charset="utf-8"><title>all-Sensors — tablet map mode</title>
+<link rel="stylesheet" href="common.css"><script src="mock.js"></script>
+<style>
+.body { flex: 1; display: flex; overflow: hidden; }
+.rail { width: 84px; background: var(--nav); display: flex; flex-direction: column; align-items: center; padding-top: 12px; gap: 14px; font-size: 11px; color: var(--on2); flex: none; }
+.rail .rec2 { width: 54px; height: 54px; border-radius: 16px; background: #ffdad6; color: #93000a; display: grid; place-items: center; font-size: 12px; font-weight: 700; margin-bottom: 6px; line-height: 1.1; text-align: center; }
+.rail .it { text-align: center; } .rail .i { width: 56px; height: 32px; border-radius: 16px; display: grid; place-items: center; font-size: 16px; margin: 0 auto 3px; }
+.rail .on .i { background: var(--navon); } .rail .on { color: var(--on); font-weight: 600; }
+.left { width: 470px; display: flex; flex-direction: column; border-right: 1px solid var(--line); flex: none; }
+.right { flex: 1; position: relative; }
+.hdr { padding: 12px 16px 2px; }
+.hdr .t { font-size: 22px; } .hdr small { font-size: 12.5px; color: var(--dim); }
+.mapbar { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 6px; align-items: center; }
+.mapbar .chip { background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.mapbar .chip.on { background: var(--pric); }
+.mapbar .sp { flex: 1; }
+.popup { position: absolute; background: var(--card); border-radius: 14px; padding: 8px 12px; font-size: 12px; line-height: 1.55; box-shadow: 0 6px 18px rgba(0,0,0,.22); pointer-events: none; min-width: 168px; }
+.popup b { font-family: Menlo, monospace; font-weight: 500; }
+.popup .t { font-weight: 600; font-size: 12.5px; margin-bottom: 2px; }
+.play { position: absolute; left: 12px; right: 12px; bottom: 12px; background: var(--card); border-radius: 16px; padding: 8px 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.15); font-size: 12.5px; }
+.play .btn { width: 34px; height: 34px; border-radius: 17px; background: var(--pri); color: var(--onpri); display: grid; place-items: center; font-size: 14px; }
+.play .bar { flex: 1; height: 6px; background: var(--card2); border-radius: 3px; position: relative; }
+.play .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--pri); border-radius: 3px; }
+.play .bar u { position: absolute; top: -5px; width: 16px; height: 16px; border-radius: 8px; background: var(--pri); margin-left: -8px; }
+.sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 4px 16px 8px; }
+.sum div { background: var(--card2); border-radius: 12px; padding: 6px 10px; font-size: 11px; color: var(--dim); }
+.sum b { display: block; font-size: 15px; color: var(--on); font-weight: 500; font-family: Menlo, monospace; }
+</style></head><body>
+<h1>all-Sensors — tablet / foldable, map mode (light theme)</h1>
+<p class="sub">On wide screens, the charts and the map sit side by side. <b>Hover either one</b>: the cursor, the marker, the popup and the replay bar all show the same sample.
+Replay plays the session back at 10–100× speed so you can watch the pressure dip at the top of each hill.
+The map uses OpenStreetMap tiles through osmdroid, the same as all-HomeWx, so no API key is needed.</p>
+<div class="tablet light"><div class="status"><span>2:31 PM</span><span>◉ ▲ 64%</span></div><div class="body">
+  <div class="rail"><div class="rec2">● REC<br>0:50</div>
+    <div class="it"><div class="i">◉</div>Live</div><div class="it"><div class="i">📈</div>Charts</div><div class="it on"><div class="i">🗺</div>Map</div><div class="it"><div class="i">🗂</div>History</div><div class="it"><div class="i">📡</div>Remote</div><div class="it"><div class="i">⚙</div>Settings</div></div>
+  <div class="left">
+    <div class="hdr"><div class="t">Ride · Mill Creek loop</div><small>Sun Nov 29 · 2:05 – 2:55 PM · every 20 s · 151 samples · uploaded to Drive ✓</small></div>
+    <div class="sum"><div>Distance<b>8.8 mi</b></div><div>Climb<b>+412 ft</b></div><div>Max slope<b>+7.9%</b></div><div>ΔP range<b>0.49 in</b></div></div>
+    <div class="strip"><div class="hd"><span class="sw" style="background:var(--c-press)"></span><b>Station</b> inHg <span class="sw" style="background:var(--c-elev);margin-left:8px"></span><b>Elev</b> ft dashed<span class="v" id="v1"></span></div><svg id="t1" class="lk"></svg></div>
+    <div class="strip"><div class="hd"><span class="sw" style="background:var(--c-press)"></span><b>Sea level</b> inHg · altitude-corrected, so the hills cancel out<span class="v" id="v2"></span></div><svg id="t2" class="lk"></svg></div>
+    <div class="strip"><div class="hd"><span class="sw" style="background:var(--c-speed)"></span><b>Speed</b> mph <span class="sw" style="background:var(--c-slope);margin-left:8px"></span><b>Slope</b> %<span class="v" id="v3"></span></div><svg id="t3" class="lk"></svg></div>
+  </div>
+  <div class="right"><svg id="map"></svg>
+    <div class="mapbar"><span class="chip">Colour by:</span><span class="chip on">Station pressure</span><span class="chip">Elevation</span><span class="chip">Speed</span><span class="chip">Slope</span><span class="chip">Sound</span><span class="sp"></span><span class="chip">⧉ Layers</span></div>
+    <div class="popup" id="pop"></div>
+    <div class="play"><span class="btn">▶</span><span>10×</span><div class="bar"><i id="pb"></i><u id="pu"></u></div><span id="pt" class="mono"></span></div>
+  </div>
+</div><div class="gesture"></div></div>
+<script>
+const R = M.ride, rt = [[0, '2:05'], [30, '2:15'], [60, '2:25'], [90, '2:35'], [120, '2:45'], [150, '2:55']];
+const MW = 1180 - 24 - 84 - 470 - 1, MH = 740 - 24 - 28 - 18;
+M.link('ride', 98, i => {
+  M.strip(document.getElementById('t1'), { w: 442, h: 190, cursor: i, padR: 34, grid: 4, series: [{ v: R.press, c: '--c-press', axis: 'left', d: 2, fill: true }, { v: R.elev, c: '--c-elev', axis: 'right', dash: '6 4' }] });
+  M.strip(document.getElementById('t2'), { w: 442, h: 88, cursor: i, padR: 34, grid: 2, series: [{ v: R.pressSL, c: '--c-press', axis: 'left', d: 2, range: [29.6, 30.1] }] });
+  M.strip(document.getElementById('t3'), { w: 442, h: 130, cursor: i, padR: 34, xticks: rt, series: [{ v: R.speed, c: '--c-speed', axis: 'left', range: [0, 24] }, { v: R.slope, c: '--c-slope', axis: 'right', range: [-10, 10], dash: '4 3' }] });
+  M.map(document.getElementById('map'), { w: MW, h: MH, data: R, value: 'press', cursor: i, thick: true, box: [30, 40, 30, 70], legendXY: [MW - 140, 66], legendTitle: 'station pressure, inHg' });
+  document.getElementById('v1').textContent = R.press[i].toFixed(2) + ' · ' + R.elev[i].toFixed(0) + ' ft';
+  document.getElementById('v2').textContent = R.pressSL[i].toFixed(2);
+  document.getElementById('v3').textContent = R.speed[i].toFixed(0) + ' · ' + (R.slope[i] > 0 ? '+' : '') + R.slope[i].toFixed(1) + '%';
+  const mp = document.getElementById('map'), pop = document.getElementById('pop'), x = mp._px(i), y = mp._py(i);
+  pop.style.left = (x > MW - 230 ? x - 210 : x + 22) + 'px'; pop.style.top = Math.min(MH - 200, Math.max(56, y - 40)) + 'px';
+  pop.innerHTML = `<div class="t">${M.hhmm(R.t[i])} · sample ${i + 1}/151</div>Station <b>${R.press[i].toFixed(3)}</b> inHg<br>Sea level <b>${R.pressSL[i].toFixed(3)}</b> inHg<br>Elevation <b>${R.elev[i].toFixed(0)}</b> ft · slope <b>${R.slope[i].toFixed(1)}</b>%<br>Speed <b>${R.speed[i].toFixed(1)}</b> mph · GPS ±4 m`;
+  const f = i / (R.N - 1) * 100; document.getElementById('pb').style.width = f + '%'; document.getElementById('pu').style.left = f + '%';
+  document.getElementById('pt').textContent = M.hhmm(R.t[i]).replace(' PM', '') + ' / 2:55';
+});
+document.querySelectorAll('.lk').forEach(el => M.hoverStrip(el, 'ride'));
+M.hoverMap(document.getElementById('map'), 'ride');
+</script>
+</body></html>

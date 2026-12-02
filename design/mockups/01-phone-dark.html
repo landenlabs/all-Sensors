@@ -1,0 +1,118 @@
+<!doctype html><html><head><meta charset="utf-8"><title>all-Sensors — phone, dark</title>
+<link rel="stylesheet" href="common.css"><script src="mock.js"></script>
+<style>
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 6px 14px; }
+.tile { border-radius: 20px; padding: 12px 12px 8px; position: relative; overflow: hidden; }
+.tile .ic { font-size: 15px; }
+.tile .big { font-size: 26px; font-weight: 500; margin-top: 4px; font-family: Roboto, sans-serif; }
+.tile .big small { font-size: 14px; color: var(--on2); font-weight: 400; }
+.tile .lab { font-size: 12px; color: var(--on2); margin-top: 1px; }
+.tile svg { margin-top: 6px; }
+.tile.wide { grid-column: span 2; }
+.tile.wide .row { display:flex; align-items:flex-end; gap:10px; }
+.trend { display: inline-flex; gap: 4px; align-items: center; background: #4a2a1e; color: #ffb59e; padding: 2px 8px; border-radius: 8px; font-size: 12px; font-weight: 600; margin-top: 6px; }
+.t-press { background: #3a2f1c; } .t-batt { background: #213326; } .t-lux { background: #36341d; } .t-db { background: #2d2440; } .t-gps { background: #1c2d3d; }
+.banner { margin: 4px 14px 6px; border-radius: 14px; background: var(--card); padding: 9px 12px; font-size: 12.5px; color: var(--on2); display: flex; gap: 10px; align-items: center; }
+.banner b { color: var(--on); font-weight: 500; }
+.sec { font-size: 11px; letter-spacing: 1.2px; color: var(--dim); padding: 8px 18px 2px; }
+.mapwrap { position: relative; margin: 0 0 0; flex: none; }
+.mapbar { position: absolute; top: 8px; left: 10px; right: 10px; display: flex; gap: 6px; }
+.mapbar .chip { background: var(--card); }
+.mapbar .chip.on { background: var(--pric); }
+.fab { position: absolute; right: 12px; bottom: 12px; width: 42px; height: 42px; border-radius: 14px; background: var(--card); display: grid; place-items: center; font-size: 18px; }
+.readout { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 8px 14px 2px; }
+.readout div { font-size: 10.5px; color: var(--dim); }
+.readout b { display: block; font-size: 15px; font-weight: 500; color: var(--on); font-family: Menlo, monospace; }
+</style></head><body class="">
+<h1>all-Sensors — phone, dark theme</h1>
+<p class="sub">Shell, cards and nav match all-DevPages (teal Material 3, rounded cards, bottom bar). Charts follow all-HomeWx: shared time axis, one crosshair across every strip.
+<b>Hover any chart or the map</b> to move the cursor; every strip and the map marker follow it.</p>
+<div class="row-of">
+
+<!-- ============ 1. Live dashboard ============ -->
+<div><div class="phone dark"><div class="status"><span>9:41</span><span>◉ ▲ 78%</span></div><div class="screen">
+  <div class="top"><div class="t">Sensors<small>Pixel 9 · every 5 min</small></div><span class="rec">REC 14h 22m</span><span class="ico">◐</span></div>
+  <div class="tiles">
+    <div class="tile wide t-press">
+      <div class="ic" style="color:var(--c-press)">⏲ Pressure · sea level</div>
+      <div class="row"><div class="big"><span id="d-press" class="v">29.74</span> <small>inHg</small></div><span class="trend" style="margin:0 0 6px auto">▼ <span id="d-dp" class="v">0.21</span> in / 3 h</span></div>
+      <svg id="sp-press"></svg>
+      <div class="lab" style="display:flex"><span>Station 28.97 · alt 690 ft (GPS)</span><span style="margin-left:auto">24 h</span></div>
+    </div>
+    <div class="tile t-batt"><div class="ic" style="color:var(--c-bpct)">🔋 Battery</div><div class="big v" id="d-bpct">78<small>%</small></div><div class="lab">temp <span class="v" id="d-bt">27.1</span> °C</div><svg id="sp-bt"></svg></div>
+    <div class="tile t-lux"><div class="ic" style="color:var(--c-lux)">☀ Light</div><div class="big v">284<small> lux</small></div><div class="lab">indoor · lamp</div><svg id="sp-lux"></svg></div>
+    <div class="tile t-db"><div class="ic" style="color:var(--c-db)">🎤 Sound</div><div class="big v">47<small> dB</small></div><div class="lab">avg 1 s · peak 61</div><svg id="sp-db"></svg></div>
+    <div class="tile t-gps"><div class="ic" style="color:var(--c-speed)">📍 GPS</div><div class="big v">0<small> mph</small></div><div class="lab">690 ft · ±4 m · slope —</div><svg id="sp-gps"></svg></div>
+  </div>
+  <div class="banner">⚠ <span><b>Pressure falling fast.</b> −0.21 in in 3 h usually means wind and rain within 12 h.</span></div>
+</div><div class="nav"><div class="on"><div class="i">◉</div>Live</div><div><div class="i">📈</div>Charts</div><div><div class="i">🗺</div>Map</div><div><div class="i">🗂</div>History</div><div><div class="i">⚙</div>Settings</div></div><div class="gesture"></div></div>
+<div class="cap"><b>1 · Live.</b> One tile per enabled sensor, tap opens its chart. Pressure leads: sea-level value, 3-hour trend in words, station pressure and the altitude used to correct it.</div></div>
+
+<!-- ============ 2. Strip charts ============ -->
+<div><div class="phone dark"><div class="status"><span>9:41</span><span>◉ ▲ 78%</span></div><div class="screen">
+  <div class="top"><div class="t">Charts<small id="c-time">Today 7:10 PM</small></div><span class="ico">⤢</span><span class="ico">⋮</span></div>
+  <div class="chips"><span class="chip">1h</span><span class="chip">6h</span><span class="chip on">24h</span><span class="chip">7d</span><span class="chip">30d</span><span class="chip">Range…</span></div>
+  <div class="strip"><div class="hd"><span class="sw" style="background:var(--c-press)"></span><b>Pressure</b> inHg<span class="v" id="c-press"></span></div><svg id="s-press" class="lk"></svg></div>
+  <div class="strip"><div class="hd"><span class="sw" style="background:var(--c-btemp)"></span><b>Batt temp</b> °C <span class="sw" style="background:var(--c-bpct);margin-left:6px"></span><b>level</b> %<span class="v" id="c-batt"></span></div><svg id="s-batt" class="lk"></svg></div>
+  <div class="strip"><div class="hd"><span class="sw" style="background:var(--c-lux)"></span><b>Light</b> lux (log)<span class="v" id="c-lux"></span></div><svg id="s-lux" class="lk"></svg></div>
+  <div class="strip"><div class="hd"><span class="sw" style="background:var(--c-db)"></span><b>Sound</b> dB<span class="v" id="c-db"></span></div><svg id="s-db" class="lk"></svg></div>
+</div><div class="nav"><div><div class="i">◉</div>Live</div><div class="on"><div class="i">📈</div>Charts</div><div><div class="i">🗺</div>Map</div><div><div class="i">🗂</div>History</div><div><div class="i">⚙</div>Settings</div></div><div class="gesture"></div></div>
+<div class="cap"><b>2 · Charts.</b> Stacked strips share one time axis. Drag to move the cursor, pinch to zoom time, long-press a strip to reorder, hide or pair it with another series. The gap in Sound is quiet hours (mic off).</div></div>
+
+<!-- ============ 3. Map mode ============ -->
+<div><div class="phone dark"><div class="status"><span>2:31</span><span>◉ ▲ 64%</span></div><div class="screen">
+  <div class="top"><div class="t">Ride · Mill Creek loop<small>Session · every 20 s · 8.8 mi · 50 min</small></div><span class="ico">⋮</span></div>
+  <div class="mapwrap"><svg id="m-map" class="lkm"></svg>
+    <div class="mapbar"><span class="chip on">Pressure</span><span class="chip">Elevation</span><span class="chip">Speed</span><span class="chip">Sound</span></div>
+    <div class="fab">◎</div></div>
+  <div class="readout"><div>Time<b id="r-t"></b></div><div>Station<b id="r-p" style="color:var(--c-press)"></b></div><div>Elev ft<b id="r-e" style="color:var(--c-elev)"></b></div><div>mph · slope<b id="r-s" style="color:var(--c-speed)"></b></div></div>
+  <div class="strip"><div class="hd"><span class="sw" style="background:var(--c-press)"></span><b>Station pressure</b> <span class="sw" style="background:var(--c-elev);margin-left:6px"></span><b>elevation</b> (dashed)</div><svg id="m-s1" class="lkr"></svg></div>
+  <div class="strip"><div class="hd"><span class="sw" style="background:var(--c-speed)"></span><b>Speed</b> mph</div><svg id="m-s2" class="lkr"></svg></div>
+</div><div class="nav"><div><div class="i">◉</div>Live</div><div><div class="i">📈</div>Charts</div><div class="on"><div class="i">🗺</div>Map</div><div><div class="i">🗂</div>History</div><div><div class="i">⚙</div>Settings</div></div><div class="gesture"></div></div>
+<div class="cap"><b>3 · Map mode.</b> Each sample is geotagged. The track is coloured by the chosen sensor (colour-blind-safe ramp). Scrub the chart and the marker moves along the route; tap the route and the chart cursor jumps to that time.</div></div>
+</div>
+
+<script>
+const D = M.day, R = M.ride, ticks = [[0, '12a'], [72, '6a'], [144, '12p'], [216, '6p'], [288, 'now']];
+// dashboard
+const last = D.N - 1;
+M.spark(document.getElementById('sp-press'), D.press, '--c-press', 288, 46);
+M.spark(document.getElementById('sp-bt'), D.btemp, '--c-btemp', 140, 30);
+M.spark(document.getElementById('sp-lux'), D.lux.map(v => Math.log10(Math.max(1, v))), '--c-lux', 140, 30);
+M.spark(document.getElementById('sp-db'), D.db, '--c-db', 140, 30);
+M.spark(document.getElementById('sp-gps'), D.press.map((_, i) => 690 + 3 * Math.sin(i / 9) + (i > 150 && i < 170 ? 40 : 0)), '--c-speed', 140, 30);
+document.getElementById('d-press').textContent = D.press[last].toFixed(2);
+document.getElementById('d-dp').textContent = (D.press[last - 36] - D.press[last]).toFixed(2);
+document.getElementById('d-bpct').innerHTML = D.bpct[last] + '<small>%</small>';
+document.getElementById('d-bt').textContent = D.btemp[last].toFixed(1);
+
+// strip charts (24 h)
+const W = 312;
+M.link('day', 230, i => {
+  M.strip(document.getElementById('s-press'), { w: W, h: 150, cursor: i, grid: 4, series: [{ v: D.press, c: '--c-press', axis: 'left', d: 2, fill: true }] });
+  M.strip(document.getElementById('s-batt'), { w: W, h: 100, cursor: i, padR: 30, series: [{ v: D.btemp, c: '--c-btemp', axis: 'left', d: 0 }, { v: D.bpct, c: '--c-bpct', axis: 'right', range: [0, 100], dash: '5 3' }] });
+  M.strip(document.getElementById('s-lux'), { w: W, h: 82, cursor: i, series: [{ v: D.lux, c: '--c-lux', axis: 'left', log: true, fill: true, range: [1, 30000] }] });
+  M.strip(document.getElementById('s-db'), { w: W, h: 96, cursor: i, xticks: ticks, series: [{ v: D.db, c: '--c-db', axis: 'left', range: [25, 75] }] });
+  document.getElementById('c-time').textContent = 'Today ' + M.hhmm(D.t[i]);
+  document.getElementById('c-press').textContent = D.press[i].toFixed(2);
+  document.getElementById('c-batt').textContent = D.btemp[i].toFixed(1) + '° · ' + D.bpct[i] + '%';
+  document.getElementById('c-lux').textContent = M.fmt(D.lux[i], 0);
+  document.getElementById('c-db').textContent = D.db[i] == null ? 'off' : D.db[i].toFixed(0);
+});
+document.querySelectorAll('.lk').forEach(el => M.hoverStrip(el, 'day'));
+
+// map mode (ride)
+const rt = [[0, '2:05'], [45, '2:20'], [90, '2:35'], [135, '2:50']];
+M.link('ride', 70, i => {
+  M.map(document.getElementById('m-map'), { w: 340, h: 280, data: R, value: 'press', cursor: i, legendTitle: 'station inHg' });
+  M.strip(document.getElementById('m-s1'), { w: W, h: 104, cursor: i, padR: 32, series: [{ v: R.press, c: '--c-press', axis: 'left', d: 2, fill: true }, { v: R.elev, c: '--c-elev', axis: 'right', dash: '5 3' }] });
+  M.strip(document.getElementById('m-s2'), { w: W, h: 74, cursor: i, xticks: rt, grid: 2, series: [{ v: R.speed, c: '--c-speed', axis: 'left', range: [0, 24] }] });
+  document.getElementById('r-t').textContent = M.hhmm(R.t[i]).replace(' PM', '');
+  document.getElementById('r-p').textContent = R.press[i].toFixed(2);
+  document.getElementById('r-e').textContent = R.elev[i].toFixed(0);
+  document.getElementById('r-s').textContent = R.speed[i].toFixed(0) + ' · ' + (R.slope[i] > 0 ? '+' : '') + R.slope[i].toFixed(1) + '%';
+});
+document.querySelectorAll('.lkr').forEach(el => M.hoverStrip(el, 'ride'));
+M.hoverMap(document.getElementById('m-map'), 'ride');
+</script>
+</body></html>

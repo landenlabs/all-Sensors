@@ -1,0 +1,137 @@
+<!doctype html><html><head><meta charset="utf-8"><title>all-Sensors — themes and accessibility</title>
+<link rel="stylesheet" href="common.css"><script src="mock.js"></script>
+<style>
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 6px 14px; }
+.stats div { background: var(--card); border-radius: 14px; padding: 8px 10px; font-size: 11px; color: var(--dim); }
+.stats b { display: block; font-size: 16px; color: var(--on); font-weight: 500; font-family: Menlo, monospace; }
+.seg { display: flex; margin: 2px 14px 6px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 12px; }
+.seg span { flex: 1; text-align: center; padding: 5px 0; color: var(--on2); }
+.seg span.on { background: var(--pric); color: var(--onpric); font-weight: 600; }
+.ev { font-size: 9.5px; }
+/* glance */
+.gl { text-align: center; }
+.gl .val { font-size: 64px; font-weight: 700; font-family: Menlo, monospace; line-height: 1; margin-top: -6px; }
+.gl .unit { font-size: 24px; font-weight: 600; }
+.gl .tr { display: inline-block; margin-top: 10px; font-size: 24px; font-weight: 700; color: #000; background: var(--c-btemp); border-radius: 12px; padding: 6px 14px; }
+.gl .why { font-size: 19px; line-height: 1.35; padding: 12px 20px 0; color: var(--on); }
+/* big list */
+.bl { padding: 4px 12px; display: flex; flex-direction: column; gap: 10px; }
+.bl .r { border: 3px solid var(--on); border-radius: 16px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; }
+.bl .r .k { font-size: 21px; font-weight: 700; }
+.bl .r .s { font-size: 17px; }
+.bl .r .n { margin-left: auto; font-size: 30px; font-weight: 700; font-family: Menlo, monospace; text-align: right; }
+.bl .r .n small { display: block; font-size: 15px; font-weight: 600; font-family: Roboto, sans-serif; }
+.hc-light .nav div { font-size: 15px; } .hc-light .nav .i { font-size: 22px; height: 36px; }
+/* settings */
+.set { padding: 0 14px; overflow: hidden; }
+.set h4 { font-size: 11px; letter-spacing: 1.2px; color: var(--pri); font-weight: 600; margin: 12px 4px 6px; }
+.set .it { background: var(--card); padding: 10px 14px; font-size: 14px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--bg); }
+.set .it:first-of-type { border-radius: 16px 16px 0 0; } .set .it.last { border-radius: 0 0 16px 16px; }
+.set .it small { display: block; color: var(--dim); font-size: 11.5px; margin-top: 2px; }
+.set .it .r { margin-left: auto; color: var(--on2); font-size: 12.5px; }
+.tog { width: 36px; height: 20px; border-radius: 10px; background: var(--pri); position: relative; flex: none; margin-left: auto; }
+.tog::after { content: ""; position: absolute; right: 3px; top: 3px; width: 14px; height: 14px; border-radius: 7px; background: var(--onpri); }
+.tog.off { background: var(--card2); } .tog.off::after { left: 3px; right: auto; background: var(--dim); }
+.slider { height: 4px; background: var(--card2); border-radius: 2px; position: relative; margin: 10px 2px 4px; }
+.slider::before { content: ""; position: absolute; left: 0; top: 0; height: 4px; width: 45%; background: var(--pri); border-radius: 2px; }
+.slider::after { content: ""; position: absolute; left: calc(45% - 8px); top: -6px; width: 16px; height: 16px; border-radius: 8px; background: var(--pri); }
+.swatches { display: flex; gap: 6px; margin-left: auto; }
+.swatches i { width: 26px; height: 26px; border-radius: 8px; display: block; border: 2px solid transparent; }
+.swatches i.on { border-color: var(--on); }
+</style></head><body>
+<h1>all-Sensors — themes and accessibility</h1>
+<p class="sub">Four theme modes from all-DevPages (Light, Dark, and High-contrast versions of each, WCAG AAA 7:1 text), plus text size up to 200%.
+At large sizes, layouts change shape instead of just getting bigger: tiles become a single-column list, and the nav labels stay visible.
+High-contrast charts use thicker lines, and every second series is dashed, so the chart still reads without colour.</p>
+<div class="row-of">
+
+<!-- ============ Light: 7-day pressure ============ -->
+<div><div class="phone light"><div class="status"><span>9:41</span><span>◉ ▲ 78%</span></div><div class="screen">
+  <div class="top"><div class="t">Pressure<small id="w-time">Last 7 days</small></div><span class="ico">⤢</span><span class="ico">⋮</span></div>
+  <div class="chips"><span class="chip">24h</span><span class="chip">3d</span><span class="chip on">7d</span><span class="chip">30d</span><span class="chip">1y</span></div>
+  <div class="seg"><span class="on">Sea level</span><span>Station</span><span>Altitude</span></div>
+  <div class="strip"><div class="hd"><span class="sw" style="background:var(--c-press)"></span><b>Pressure</b> inHg · hourly mean<span class="v" id="w-v"></span></div><svg id="w-s" class="lk"></svg></div>
+  <div class="strip"><div class="hd"><b>3 h tendency</b> in<span class="v" id="w-dv"></span></div><svg id="w-d" class="lk"></svg></div>
+  <div class="stats"><div>7-day low<b id="st-lo"></b><span id="st-lot"></span></div><div>7-day high<b id="st-hi"></b><span id="st-hit"></span></div><div>Now<b id="st-now"></b>▼ falling</div></div>
+  <div class="stats" style="grid-template-columns:1fr 1fr"><div>Calibration<b>+0.03</b>vs KMCO METAR</div><div>Samples<b>2,016</b>5 min · 0 gaps</div></div>
+</div><div class="nav"><div><div class="i">◉</div>Live</div><div class="on"><div class="i">📈</div>Charts</div><div><div class="i">🗺</div>Map</div><div><div class="i">🗂</div>History</div><div><div class="i">⚙</div>Settings</div></div><div class="gesture"></div></div>
+<div class="cap"><b>Light · pressure detail.</b> Sea level / station / barometric altitude are three views of the same samples. The tendency strip shades the WMO "rapid" band (±0.06 in per 3 h). Calibration offset can be set by hand or from a nearby airport report.</div></div>
+
+<!-- ============ Dark high contrast: glance dial ============ -->
+<div><div class="phone hc-dark"><div class="status" style="font-size:15px"><span>9:41</span><span>78%</span></div><div class="screen">
+  <div class="top"><div class="t" style="font-size:30px;font-weight:700">Barometer</div><span class="rec" style="font-size:15px;border-width:2.5px">REC</span></div>
+  <svg id="g-dial" style="margin:-4px auto 0"></svg>
+  <div class="gl"><div class="val">29.71<span class="unit"> inHg</span></div>
+    <div class="tr">▼ FALLING FAST</div>
+    <div class="why">Down <b>0.21</b> in 3 hours.<br>Dashed hand = 3 hours ago.<br>Expect wind and rain.</div></div>
+</div><div class="nav" style="padding:10px 4px"><div><div class="i" style="font-size:22px">◉</div><span style="font-size:15px">Live</span></div><div class="on"><div class="i" style="font-size:22px">⏲</div><span style="font-size:15px">Glance</span></div><div><div class="i" style="font-size:22px">📈</div><span style="font-size:15px">Charts</span></div><div><div class="i" style="font-size:22px">⚙</div><span style="font-size:15px">Settings</span></div></div><div class="gesture"></div></div>
+<div class="cap"><b>High contrast dark · Glance.</b> An optional senior-friendly home screen: one big dial styled like a wall barometer (the dashed hand plays the part of the old "set" hand) and the trend written out in words. TalkBack reads the same sentence. Works as a home-screen widget and on Wear OS.</div></div>
+
+<!-- ============ Light high contrast, text 175% ============ -->
+<div><div class="phone hc-light"><div class="status" style="font-size:15px"><span>9:41</span><span>78%</span></div><div class="screen">
+  <div class="top"><div class="t" style="font-size:32px;font-weight:700">Sensors</div></div>
+  <div class="bl">
+    <div class="r"><div><div class="k">Pressure</div><div class="s">▼ falling fast</div></div><div class="n">29.71<small>inHg</small></div></div>
+    <div class="r"><div><div class="k">Battery</div><div class="s">24 °C · not charging</div></div><div class="n">47<small>percent</small></div></div>
+    <div class="r"><div><div class="k">Light</div><div class="s">indoor</div></div><div class="n">284<small>lux</small></div></div>
+    <div class="r"><div><div class="k">Sound</div><div class="s">quiet room</div></div><div class="n">47<small>dB</small></div></div>
+    <div class="r"><div><div class="k">Speed</div><div class="s">690 ft · ±4 m</div></div><div class="n">0<small>mph</small></div></div>
+  </div>
+</div><div class="nav" style="padding:10px 4px"><div class="on"><div class="i">◉</div>Live</div><div><div class="i">📈</div>Charts</div><div><div class="i">🗺</div>Map</div><div><div class="i">⚙</div>More</div></div><div class="gesture"></div></div>
+<div class="cap"><b>High contrast light · text 175%.</b> Above about 150%, the two-column tiles turn into one column of full-width rows: name, plain-words status, big number. Sparklines are dropped, and the nav goes to 4 items so the labels still fit.</div></div>
+
+<!-- ============ Appearance settings ============ -->
+<div><div class="phone dark"><div class="status"><span>9:41</span><span>◉ ▲ 78%</span></div><div class="screen">
+  <div class="top"><span class="ico">←</span><div class="t">Appearance &amp; units</div></div>
+  <div class="set">
+    <h4>THEME</h4>
+    <div class="seg" style="margin:0 0 6px"><span>System</span><span>Light</span><span class="on">Dark</span></div>
+    <div class="seg" style="margin:0 0 6px"><span class="on">Standard</span><span>Medium</span><span>High contrast</span></div>
+    <div class="it last">Colour<div class="swatches"><i class="on" style="background:#84d5c7"></i><i style="background:#9ecaff"></i><i style="background:#ffb68b"></i><i style="background:conic-gradient(#f88,#ff8,#8f8,#8ff,#88f,#f8f,#f88)"></i></div></div>
+    <h4>READING</h4>
+    <div class="it">Text size<span class="r">140% · system 115%</span></div>
+    <div class="it" style="display:block;padding-top:2px"><div class="slider"></div></div>
+    <div class="it">Thick chart lines<div class="tog"></div></div>
+    <div class="it">Dashed / patterned series<div class="tog"></div></div>
+    <div class="it">Glance screen as home<div class="tog off"></div></div>
+    <div class="it last"><div>Spoken chart summaries<small>TalkBack reads trend + min/max</small></div><div class="tog"></div></div>
+    <h4>UNITS</h4>
+    <div class="it">Pressure<span class="r">inHg · hPa/mb · mmHg · kPa</span></div>
+    <div class="it">Temperature<span class="r">°F · °C</span></div>
+    <div class="it last">Distance / elevation<span class="r">mi, ft · km, m</span></div>
+  </div>
+</div><div class="nav"><div><div class="i">◉</div>Live</div><div><div class="i">📈</div>Charts</div><div><div class="i">🗺</div>Map</div><div><div class="i">🗂</div>History</div><div class="on"><div class="i">⚙</div>Settings</div></div><div class="gesture"></div></div>
+<div class="cap"><b>Appearance.</b> The in-app text size multiplies the system font scale, so seniors who already set Android to large text aren't capped. Every setting previews live.</div></div>
+</div>
+
+<script>
+// 7 days hourly pressure: two fronts
+const N = 169, P = [], T = [];
+for (let i = 0; i < N; i++) {
+  const d = i / 24;
+  P.push(30.05 - 0.38 * Math.exp(-((d - 1.3) ** 2) / 0.25) + 0.22 * Math.exp(-((d - 4.4) ** 2) / 0.6) - 0.34 / (1 + Math.exp(-(i - 160) / 4)) + 0.015 * Math.sin(2 * Math.PI * i / 12) + (Math.sin(i * 12.9898)  - .5) * .006);
+  T.push(i);
+}
+const DT = P.map((v, i) => i >= 3 ? v - P[i - 3] : null);
+const days = ['Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'now'];
+const ticks = days.map((d, k) => [k * 24, d]); ticks[7] = [168, 'now'];
+M.link('wk', 150, i => {
+  M.strip(document.getElementById('w-s'), { w: 312, h: 210, cursor: i, grid: 5, series: [{ v: P, c: '--c-press', axis: 'left', d: 2, fill: true }] });
+  const el = document.getElementById('w-d');
+  M.strip(el, { w: 312, h: 104, cursor: i, xticks: ticks, grid: 2, series: [{ v: DT, c: '--c-speed', axis: 'left', d: 2, range: [-0.14, 0.14] }] });
+  // shade the WMO "rapid change" band
+  const g = el._geom, H = 104, pt = 6, pb = 16, Y = v => pt + (H - pt - pb) * (1 - (v + 0.14) / 0.28);
+  el.insertAdjacentHTML('afterbegin', `<rect x="${g.pl}" y="${Y(-0.06)}" width="${g.W - g.pl - g.pr}" height="${Y(-0.14) - Y(-0.06)}" style="fill:var(--c-btemp)" opacity=".12"/><rect x="${g.pl}" y="${Y(0.14)}" width="${g.W - g.pl - g.pr}" height="${Y(0.06) - Y(0.14)}" style="fill:var(--c-speed)" opacity=".10"/><text class="axis ev" x="${g.W - 12}" y="${Y(-0.1) + 3}" text-anchor="end" style="fill:var(--c-btemp)">rapid fall</text>`);
+  const dd = Math.floor(i / 24), hh = i % 24;
+  document.getElementById('w-time').textContent = (days[dd] || 'Wed') + ' ' + M.hhmm(hh * 60);
+  document.getElementById('w-v').textContent = P[i].toFixed(2);
+  document.getElementById('w-dv').textContent = DT[i] == null ? '' : (DT[i] > 0 ? '+' : '') + DT[i].toFixed(2);
+});
+document.querySelectorAll('.lk').forEach(el => M.hoverStrip(el, 'wk'));
+const lo = P.indexOf(Math.min(...P)), hi = P.indexOf(Math.max(...P)), lbl = i => days[Math.floor(i / 24)] + ' ' + M.hhmm((i % 24) * 60).replace(':00', '');
+document.getElementById('st-lo').textContent = P[lo].toFixed(2); document.getElementById('st-lot').textContent = lbl(lo);
+document.getElementById('st-hi').textContent = P[hi].toFixed(2); document.getElementById('st-hit').textContent = lbl(hi);
+document.getElementById('st-now').textContent = P[N - 1].toFixed(2);
+M.dial(document.getElementById('g-dial'), { w: 330, h: 300, value: 29.71, ref: 29.92 });
+</script>
+</body></html>

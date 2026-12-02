@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>all-Sensors - Privacy Policy - LanDen Labs</title>
+<!--
+  Single source for the privacy policy:
+   - published on the web (GitHub Pages from /docs) for the Google Play listing
+   - can be bundled into the app later (add ../docs as an assets folder, as all-DevPages does)
+  The app may add class="dark" or class="light" to <html> to follow its own theme setting.
+  Keep this in step with the code: update it before shipping Drive upload or remote phones.
+-->
+<style>
+  :root { --fg: #222; --bg: #fff; --muted: #666; --line: #ddd; --cell: #ccc; --head: #f3f3f3; --link: #0645ad; }
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) { --fg: #ddd; --bg: #1e1e1e; --muted: #aaa; --line: #444; --cell: #444; --head: #2d2d2d; --link: #8ab4f8; }
+  }
+  :root.dark { --fg: #ddd; --bg: #1e1e1e; --muted: #aaa; --line: #444; --cell: #444; --head: #2d2d2d; --link: #8ab4f8; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         max-width: 820px; margin: 2em auto; padding: 0 1em; line-height: 1.55; color: var(--fg); background: var(--bg); }
+  h1 { margin-bottom: 0.2em; }
+  h2 { margin-top: 1.6em; border-bottom: 1px solid var(--line); padding-bottom: 0.2em; }
+  .meta { color: var(--muted); margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 0.8em 0; }
+  th, td { border: 1px solid var(--cell); padding: 0.4em 0.6em; text-align: left; vertical-align: top; }
+  th { background: var(--head); }
+  code { background: var(--head); padding: 0 0.25em; border-radius: 3px; }
+  a { color: var(--link); }
+  footer { margin-top: 3em; color: var(--muted); font-size: 0.9em; border-top: 1px solid var(--line); padding-top: 1em; }
+</style>
+</head>
+<body>
+
+<h1>all-Sensors Privacy Policy</h1>
+<p class="meta">LanDen Labs &middot; Last updated: 2-Dec-2026</p>
+
+<h2>Summary</h2>
+<p>all-Sensors is an Android app that records your device's sensors on a schedule you choose:
+barometric pressure, battery level and temperature, light, sound level, and GPS location,
+speed and elevation. It shows them on charts and a map.</p>
+<ul>
+  <li><strong>Your recordings stay on your device.</strong> all-Sensors has no server, no user
+      accounts, no ads, no analytics and no crash reporting. It does not sell or share
+      personal information.</li>
+  <li>The only thing the app downloads from the internet is <strong>map images</strong> from
+      OpenStreetMap, and only while the Map screen is open (see below).</li>
+  <li>Data leaves your device only when <em>you</em> export it with Share.</li>
+  <li>The microphone is used to measure <strong>loudness only</strong>. No audio is ever
+      recorded, saved or sent.</li>
+</ul>
+
+<h2>What the app records</h2>
+<p>Recording runs only after you tap <em>Log</em> or <em>Session</em>, and stops when you tap
+<em>Stop</em>. While it runs, Android shows a notification. Each sample can contain:</p>
+<table>
+  <tr><th>Value</th><th>Source</th><th>Notes</th></tr>
+  <tr><td>Air pressure</td><td>Barometer sensor</td><td>Only on devices that have one.</td></tr>
+  <tr><td>Battery level and temperature</td><td>Android battery status</td><td></td></tr>
+  <tr><td>Light level (lux)</td><td>Light sensor</td><td></td></tr>
+  <tr><td>Sound level (dB)</td><td>Microphone</td>
+      <td>About one second of sound is measured in memory, turned into a single loudness
+      number, and thrown away. Speech and other sounds cannot be recovered from that number.
+      You can turn Sound off, or use Quiet hours (11 PM &ndash; 6 AM).</td></tr>
+  <tr><td>Location, accuracy, altitude, speed, slope</td><td>GPS and network location</td>
+      <td>Used to place each sample on the map and to correct pressure for altitude. You can
+      turn GPS off in Settings, and the other sensors still work.</td></tr>
+  <tr><td>Time, recording name and interval</td><td>The app</td><td></td></tr>
+</table>
+<p>When the Live screen is open and nothing is recording, the app also reads these values every
+few seconds to show them. Those readings are not saved.</p>
+
+<h2>Permissions and why they are used</h2>
+<p>Optional permissions are asked for when you first need them. The app works without them,
+just without that sensor.</p>
+<table>
+  <tr><th>Permission</th><th>Used for</th></tr>
+  <tr><td>Location (precise and approximate)</td>
+      <td>Optional. Geotagging samples, GPS speed, elevation and slope, and correcting pressure
+      to sea level. Location is used while the app is open or while a recording you started is
+      running (with its notification showing). The app does not request background location.</td></tr>
+  <tr><td>Microphone (<code>RECORD_AUDIO</code>)</td>
+      <td>Optional. The sound-level number described above. No audio is kept.</td></tr>
+  <tr><td>Foreground service (location, microphone, special use)</td>
+      <td>Keeps a recording you started running on schedule with the screen off. The
+      notification shows that it is running and has a Stop button.</td></tr>
+  <tr><td>Notifications</td><td>Shows the recording notification (Android 13 and later).</td></tr>
+  <tr><td>Wake lock, exact alarms</td>
+      <td>Wake the device briefly to take each scheduled sample. Exact alarms are optional;
+      without them, samples may run a few minutes late.</td></tr>
+  <tr><td>Internet, network state</td>
+      <td>Download map images for the Map screen only.</td></tr>
+</table>
+
+<h2>Map images (OpenStreetMap)</h2>
+<p>The Map screen shows map images ("tiles") from the OpenStreetMap tile servers, run by the
+OpenStreetMap Foundation. To send the tiles, those servers receive your IP address, the app's
+name, and which map tiles were requested. The tiles requested show which area you are looking
+at, usually the area of your recording. Your recorded values are never sent. Tiles are cached
+on the device to reduce downloads. The servers handle this under the
+<a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap Foundation Privacy Policy</a>.
+If you never open the Map screen, the app makes no network requests.</p>
+
+<h2>Export and Share</h2>
+<p>From History you can export recordings as CSV or GPX files. These files contain the recorded
+values, including locations. Android's share sheet sends the file to the app you choose
+(for example email or Drive), and that app handles it under its own privacy policy.
+Temporary copies of exported files are kept in the app's private cache.</p>
+
+<h2>Data stored on your device</h2>
+<ul>
+  <li><strong>Recordings</strong>: a database in the app's private storage holding every sample
+      and recording described above, including location history.</li>
+  <li><strong>Settings</strong>: theme, text size, units, calibration offsets, schedules and
+      which sensors are on.</li>
+  <li><strong>Map cache</strong>: downloaded map images.</li>
+</ul>
+<p>You can delete one recording in History, or everything with <em>Settings &rarr; Data &rarr;
+Delete all</em>. Uninstalling the app or clearing its storage deletes all of it. If Android
+backup is turned on, the recordings and settings may be included in your device backup, which
+Google handles under your backup settings.</p>
+
+<h2>Demo data</h2>
+<p><em>Settings &rarr; Data &rarr; Load demo data</em> creates made-up sample recordings on
+your device. It uses your device's last known location only to place the sample route nearby.
+Nothing is sent anywhere.</p>
+
+<h2>Future features</h2>
+<p>Planned features such as Google Drive upload and sharing readings between your own phones
+will be <strong>off until you turn them on</strong>. This policy will be updated, with a new
+date, before any version that includes them is released.</p>
+
+<h2>Children's privacy</h2>
+<p>all-Sensors is not directed at children under 13 and does not knowingly collect personal
+information from them. The app collects nothing from anyone: recordings stay on the device
+unless the user exports them.</p>
+
+<h2>Changes to this policy</h2>
+<p>If this policy changes, the updated version will be posted on this page with a new
+"Last updated" date.</p>
+
+<h2>Contact</h2>
+<p>Questions about this policy: visit <a href="https://landenlabs.com">landenlabs.com</a>.</p>
+
+<footer>
+  &copy; 2026 LanDen Labs - Dennis Lang
+</footer>
+
+</body>
+</html>
