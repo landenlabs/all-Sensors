@@ -34,6 +34,13 @@ data class Settings(
     val enabled: Set<SensorKind> = SensorKind.entries.toSet(),
     val quietHours: Boolean = false,        // mic off 11 PM – 6 AM
     val retentionDays: Int = 365,
+    /** Rolling log ("Last 24 h"): keep this many hours, sampled on the inexact scheduler. */
+    val rollingHours: Int = 24,
+    val rollingIntervalSec: Int = 300,
+    /** Stretch the rolling interval on low battery / Battery Saver. */
+    val rollingSaveBattery: Boolean = true,
+    /** Log mode: sample every 2 min above 20 mph and every 1 min above 60 mph (needs GPS). */
+    val logSpeedBoost: Boolean = true,
 )
 
 class Prefs private constructor(ctx: Context) {
@@ -65,6 +72,10 @@ class Prefs private constructor(ctx: Context) {
             enabled = sp.getStringSet("enabled", null)?.mapNotNull { n -> SensorKind.entries.firstOrNull { it.name == n } }?.toSet() ?: d.enabled,
             quietHours = sp.getBoolean("quiet", d.quietHours),
             retentionDays = sp.getInt("retention", d.retentionDays),
+            rollingHours = sp.getInt("rollHrs", d.rollingHours),
+            rollingIntervalSec = sp.getInt("rollInt", d.rollingIntervalSec),
+            rollingSaveBattery = sp.getBoolean("rollSave", d.rollingSaveBattery),
+            logSpeedBoost = sp.getBoolean("logFast", d.logSpeedBoost),
         )
     }
 
@@ -75,6 +86,8 @@ class Prefs private constructor(ctx: Context) {
         putString("altSrc", s.altitudeSource.name); putFloat("manualAlt", s.manualAltitudeM); putFloat("pOffset", s.pressureOffsetHpa)
         putFloat("dbOffset", s.soundOffsetDb); putInt("logInt", s.logIntervalSec); putInt("sesInt", s.sessionIntervalSec)
         putStringSet("enabled", s.enabled.map { it.name }.toSet()); putBoolean("quiet", s.quietHours); putInt("retention", s.retentionDays)
+        putInt("rollHrs", s.rollingHours); putInt("rollInt", s.rollingIntervalSec); putBoolean("rollSave", s.rollingSaveBattery)
+        putBoolean("logFast", s.logSpeedBoost)
     }.apply()
 
     companion object {

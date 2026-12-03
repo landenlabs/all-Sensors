@@ -41,6 +41,9 @@ data class SensorColors(
     val onWarn: Color,
     /** Combined system × in-app text scale, so layouts can switch shape at large sizes. */
     val textScale: Float,
+    /** Battery tile value: 40–60 % (yellow) and below 40 % (red), dark enough to read on the light tiles. */
+    val battMid: Color = Color(0xFF8A6100),
+    val battLow: Color = Color(0xFFB3261E),
 ) {
     fun of(m: Metric) = series.getValue(m)
 }
@@ -106,6 +109,8 @@ fun SensorsTheme(s: Settings, content: @Composable () -> Unit) {
         warnBg = if (hc) (if (dark) Color(0xFFFF8A80) else Color(0xFF8C0009)) else if (dark) Color(0xFF4A2A1E) else Color(0xFFFFDAD6),
         onWarn = if (hc) (if (dark) Color.Black else Color.White) else if (dark) Color(0xFFFFB59E) else Color(0xFF410002),
         textScale = density.fontScale,
+        battMid = when { hc && dark -> Color(0xFFFFEB3B); hc -> Color(0xFF5C4300); dark -> Color(0xFFFFD54F); else -> Color(0xFF8A6100) },
+        battLow = when { hc && dark -> Color(0xFFFF8A80); hc -> Color(0xFF8C0009); dark -> Color(0xFFFF6E6E); else -> Color(0xFFB3261E) },
     )
     val view = LocalView.current
     if (!view.isInEditMode) SideEffect {

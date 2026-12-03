@@ -96,8 +96,17 @@ fun SettingsScreen(vm: AppViewModel) {
         SCard(Modifier.fillMaxWidth()) { Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Background log interval", style = MaterialTheme.typography.labelLarge)
             ChipRow(listOf(60, 300, 600, 900, 1800, 3600), s.logIntervalSec, { RecordingService.intervalText(it) }, { v -> vm.update { it.copy(logIntervalSec = v) } })
+            Toggle("Log faster while moving", s.logSpeedBoost, "With GPS: every 2 min above 20 mph, every 1 min above 60 mph") { v -> vm.update { it.copy(logSpeedBoost = v) } }
             Text("Session interval", style = MaterialTheme.typography.labelLarge)
             ChipRow(listOf(1, 5, 10, 20, 30, 60), s.sessionIntervalSec, { RecordingService.intervalText(it) }, { v -> vm.update { it.copy(sessionIntervalSec = v) } })
+            Text("Rolling log (${RecordingService.rollingName(s.rollingHours)}) keeps", style = MaterialTheme.typography.labelLarge)
+            ChipRow(listOf(6, 12, 24, 48, 72, 168), s.rollingHours, { if (it < 48) "$it h" else "${it / 24} d" }, { v -> vm.update { it.copy(rollingHours = v) } })
+            Text("Rolling log interval (approximate)", style = MaterialTheme.typography.labelLarge)
+            ChipRow(listOf(60, 300, 600, 900, 1800), s.rollingIntervalSec, { RecordingService.intervalText(it) }, { v -> vm.update { it.copy(rollingIntervalSec = v) } })
+            val n = s.rollingHours * 3600 / s.rollingIntervalSec
+            Text("Up to $n samples, about ${maxOf(1, n * 120 / 1024)} KB. Uses the inexact scheduler, so the screen-off spacing can stretch to 10–15 min. Location is passive only (fixes other apps request).",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Toggle("Rolling log: save battery", s.rollingSaveBattery, "×2 interval below 30 % or in Battery Saver; ×4 and no mic below 15 %; full speed while charging") { v -> vm.update { it.copy(rollingSaveBattery = v) } }
             if (rec.active) Text("Interval changes apply to the next recording.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             SensorKind.entries.forEach { k ->
                 val has = av.has(k)

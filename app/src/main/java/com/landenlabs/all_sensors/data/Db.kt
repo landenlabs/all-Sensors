@@ -34,7 +34,10 @@ data class Reading(
     companion object { const val LOCAL = "local" }
 }
 
-/** A recording run: [mode] is "log" (slow background schedule) or "session" (fast, usually geotagged). */
+/**
+ * A recording run: [mode] is "log" (slow background schedule), "session" (fast, usually geotagged)
+ * or "rolling" (one long-lived run whose oldest samples are trimmed to a fixed window).
+ */
 data class Session(
     val id: Long,
     val name: String,
@@ -102,6 +105,25 @@ class Db private constructor(ctx: Context) : SQLiteOpenHelper(ctx, "sensors.db",
         writableDatabase.delete("session", "id=?", arrayOf("$id")); changed()
     }
 
+    /** Reuse a stopped run (the rolling log keeps one session across restarts). */
+    fun reopenSession(id: Long, name: String, intervalSec: Int) {
+        writableDatabase.update("session", ContentValues().apply { putNull("end_ts"); put("name", name); put("interval_sec", intervalSec) }, "id=?", arrayOf("$id")); changed()
+    }
+
+    /**
+     * Drop a session's samples older than [before] and move its start to the oldest one kept.
+     * Returns the number of samples removed.
+     */
+    fun pruneSession(id: Long, before: Long): Int {
+        val db = writableDatabase
+        val n = db.delete("reading", "session_id=? AND ts<?", arrayOf("$id", "$before"))
+        if (n > 0) {
+            db.execSQL("UPDATE session SET start=COALESCE((SELECT MIN(ts) FROM reading WHERE session_id=?), start) WHERE id=?", arrayOf(id, id))
+            changed()
+        }
+        return n
+    }
+
     fun deleteAll() { writableDatabase.delete("reading", null, null); writableDatabase.delete("session", null, null); changed() }
 
     fun deleteOlderThan(ts: Long) { writableDatabase.delete("reading", "ts<?", arrayOf("$ts")); changed() }
@@ -129,6 +151,12 @@ class Db private constructor(ctx: Context) : SQLiteOpenHelper(ctx, "sensors.db",
             "SELECT pressure_hpa FROM reading WHERE device='local' AND pressure_hpa IS NOT NULL AND ts BETWEEN ? AND ? ORDER BY ABS(ts-?) LIMIT 1",
             arrayOf("${ts - slackMs}", "${ts + slackMs}", "$ts")
         ).use { if (it.moveToFirst()) it.getFloat(0) else null }
+
+    fun latestSessionId(mode: String): Long? =
+        readableDatabase.rawQuery("SELECT id FROM session WHERE mode=? ORDER BY start DESC LIMIT 1", arrayOf(mode)).use { if (it.moveToFirst()) it.getLong(0) else null }
+
+    fun sessionCount(id: Long): Int =
+        readableDatabase.rawQuery("SELECT COUNT(*) FROM reading WHERE session_id=?", arrayOf("$id")).use { it.moveToFirst(); it.getInt(0) }
 
     fun sessions(): List<Session> = readableDatabase.rawQuery(
         """SELECT s.id, s.name, s.start, s.end_ts, s.interval_sec, s.mode,

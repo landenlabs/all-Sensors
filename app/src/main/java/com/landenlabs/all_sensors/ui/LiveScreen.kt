@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.landenlabs.all_sensors.collect.MODE_LOG
+import com.landenlabs.all_sensors.collect.MODE_ROLLING
 import com.landenlabs.all_sensors.collect.MODE_SESSION
 import com.landenlabs.all_sensors.collect.RecordingService
 import com.landenlabs.all_sensors.data.Metric
@@ -73,7 +74,7 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-private data class Tile(val metric: Metric, val title: String, val value: String, val unit: String, val sub: String, val spark: FloatArray)
+private data class Tile(val metric: Metric, val title: String, val value: String, val unit: String, val sub: String, val spark: FloatArray, val valueColor: Color? = null)
 
 @Composable
 fun LiveScreen(vm: AppViewModel, onGlance: () -> Unit) {
@@ -108,7 +109,8 @@ fun LiveScreen(vm: AppViewModel, onGlance: () -> Unit) {
                 day.rows.values(Metric.PRESSURE, s)))
         }
         if (SensorKind.BATTERY in s.enabled) add(Tile(Metric.BATT_PCT, "Battery", Units.fmt(r?.battPct, 0), "%",
-            "temp ${Metric.BATT_TEMP.format(r?.let { Metric.BATT_TEMP.value(it, s) }, s)} ${Units.tempLabel(s.metric)}", day.rows.values(Metric.BATT_TEMP, s)))
+            "temp ${Metric.BATT_TEMP.format(r?.let { Metric.BATT_TEMP.value(it, s) }, s)} ${Units.tempLabel(s.metric)}", day.rows.values(Metric.BATT_TEMP, s),
+            r?.battPct?.let { p -> when { p < 40f -> sc.battLow; p <= 60f -> sc.battMid; else -> null } }))
         if (av.light && SensorKind.LIGHT in s.enabled) add(Tile(Metric.LIGHT, "Light", Units.fmt(r?.lux, 0), "lux", luxWords(r?.lux), day.rows.values(Metric.LIGHT, s)))
         if (av.mic && SensorKind.SOUND in s.enabled) add(Tile(Metric.SOUND, "Sound", Metric.SOUND.format(r?.let { Metric.SOUND.value(it, s) }, s), "dB",
             if (!av.micPermission) "microphone not allowed" else dbWords(r?.db?.plus(s.soundOffsetDb)), day.rows.values(Metric.SOUND, s)))
@@ -122,7 +124,7 @@ fun LiveScreen(vm: AppViewModel, onGlance: () -> Unit) {
         Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Sensors", style = MaterialTheme.typography.headlineMedium)
-                Text("${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}" + if (rec.active) " · every ${RecordingService.intervalText(rec.intervalSec)}" else " · not recording",
+                Text("${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}" + if (rec.active) " · every ${RecordingService.intervalText(rec.everySec.takeIf { it > 0 } ?: rec.intervalSec)}" else " · not recording",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (rec.active) {
@@ -132,7 +134,7 @@ fun LiveScreen(vm: AppViewModel, onGlance: () -> Unit) {
             }
         }
 
-        RecordCard(rec.active, rec.mode, rec.samples, s, onStart = { mode ->
+        RecordCard(rec.active, rec.mode, rec.samples, rec.slow, s, onStart = { mode ->
             if (!av.locationPermission && SensorKind.GPS in s.enabled) askPerms()
             vm.startRecording(mode)
         }, onStop = vm::stopRecording)
@@ -191,12 +193,15 @@ private fun luxWords(l: Float?) = when { l == null -> "—"; l < 10 -> "dark"; l
 private fun dbWords(d: Float?) = when { d == null -> "—"; d < 40 -> "quiet"; d < 60 -> "normal room"; d < 75 -> "busy"; d < 85 -> "loud"; else -> "very loud" }
 
 @Composable
-private fun RecordCard(active: Boolean, mode: String, samples: Int, s: Settings, onStart: (String) -> Unit, onStop: () -> Unit) {
+private fun RecordCard(active: Boolean, mode: String, samples: Int, slow: Int, s: Settings, onStart: (String) -> Unit, onStop: () -> Unit) {
     SCard(Modifier.fillMaxWidth()) {
         if (active) Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(if (mode == MODE_SESSION) "Session recording" else "Background log", style = MaterialTheme.typography.titleSmall)
-                Text("$samples samples saved · sampling keeps running with the screen off", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(when (mode) { MODE_SESSION -> "Session recording"; MODE_ROLLING -> "${RecordingService.rollingName(s.rollingHours)} · rolling log"; else -> "Background log" },
+                    style = MaterialTheme.typography.titleSmall)
+                Text(if (mode == MODE_ROLLING) "$samples samples kept · older ones are dropped" + (if (slow > 1) " · slowed ×$slow for battery" else "")
+                    else "$samples samples saved · sampling keeps running with the screen off",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Button(onClick = onStop) { Icon(Icons.Default.Stop, null); Spacer(Modifier.width(4.dp)); Text("Stop") }
         } else Column(Modifier.padding(12.dp)) {
@@ -205,6 +210,10 @@ private fun RecordCard(active: Boolean, mode: String, samples: Int, s: Settings,
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { onStart(MODE_LOG) }, Modifier.weight(1f)) { Text("Log · every ${RecordingService.intervalText(s.logIntervalSec)}", maxLines = 1) }
                 OutlinedButton(onClick = { onStart(MODE_SESSION) }, Modifier.weight(1f)) { Text("Session · ${RecordingService.intervalText(s.sessionIntervalSec)}", maxLines = 1) }
+            }
+            Spacer(Modifier.height(6.dp))
+            FilledTonalButton(onClick = { onStart(MODE_ROLLING) }, Modifier.fillMaxWidth()) {
+                Text("${RecordingService.rollingName(s.rollingHours)} · rolling, every ~${RecordingService.intervalText(s.rollingIntervalSec)}", maxLines = 1)
             }
         }
     }
@@ -240,7 +249,7 @@ private fun SmallTile(t: Tile) {
         Column(Modifier.padding(12.dp)) {
             Text(t.title, color = sc.of(t.metric), style = MaterialTheme.typography.labelLarge)
             Row(verticalAlignment = Alignment.Bottom) {
-                Text(t.value, style = MaterialTheme.typography.headlineMedium, fontFamily = Mono)
+                Text(t.value, style = MaterialTheme.typography.headlineMedium, fontFamily = Mono, color = t.valueColor ?: Color.Unspecified)
                 Spacer(Modifier.width(4.dp)); Text(t.unit, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
             }
             Text(t.sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
@@ -259,7 +268,7 @@ private fun BigRow(t: Tile, onClick: (() -> Unit)?) {
                 Text(t.sub, style = MaterialTheme.typography.bodyLarge)
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text(t.value, style = MaterialTheme.typography.headlineLarge, fontFamily = Mono, fontWeight = FontWeight.Bold)
+                Text(t.value, style = MaterialTheme.typography.headlineLarge, fontFamily = Mono, fontWeight = FontWeight.Bold, color = t.valueColor ?: Color.Unspecified)
                 Text(t.unit, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             }
         }

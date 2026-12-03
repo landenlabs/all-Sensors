@@ -96,6 +96,13 @@ class Sampler(private val ctx: Context) {
         return (if (lvl >= 0) lvl * 100f / scale else null) to (if (t != Int.MIN_VALUE) t / 10f else null)
     }
 
+    /** Plugged in (or full on the charger). */
+    fun charging(): Boolean {
+        val i = ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return false
+        val st = i.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+        return st == BatteryManager.BATTERY_STATUS_CHARGING || st == BatteryManager.BATTERY_STATUS_FULL
+    }
+
     /**
      * Sound level over [ms]: RMS of the samples as dBFS, shifted by +90 to approximate dB SPL
      * on a typical phone mic. Uncalibrated; Settings has an offset. Only the number is kept.
@@ -160,15 +167,21 @@ fun Location.altitudeMsl(): Float? = when {
     else -> null
 }
 
-/** Keeps the freshest fix from GPS and network while a recording runs. */
+/**
+ * Keeps the freshest fix from GPS and network while a recording runs. With [passive] it never
+ * powers a radio itself, and only picks up fixes that other apps request (the rolling log).
+ */
 class LocationTracker(private val ctx: Context) : LocationListener {
     private val lm = ctx.getSystemService(LocationManager::class.java)
     @Volatile var latest: Location? = null; private set
+    /** Called on the main thread for every fix kept (the Log speed boost uses it as a clock while moving). */
+    var onFix: ((Location) -> Unit)? = null
 
     @SuppressLint("MissingPermission")
-    fun start(minTimeMs: Long) {
+    fun start(minTimeMs: Long, passive: Boolean = false) {
         latest = Sampler(ctx).lastKnownLocation()
-        val providers = lm.getProviders(true).filter { it == LocationManager.GPS_PROVIDER || it == LocationManager.NETWORK_PROVIDER }
+        val providers = if (passive) listOf(LocationManager.PASSIVE_PROVIDER)
+            else lm.getProviders(true).filter { it == LocationManager.GPS_PROVIDER || it == LocationManager.NETWORK_PROVIDER }
         providers.forEach { p -> runCatching { lm.requestLocationUpdates(p, minTimeMs, 0f, this, Looper.getMainLooper()) } }
     }
 
@@ -177,7 +190,9 @@ class LocationTracker(private val ctx: Context) : LocationListener {
     override fun onLocationChanged(l: Location) {
         val cur = latest
         // Prefer GPS; accept network only when GPS is stale (> 30 s) or much less accurate.
-        if (cur == null || l.provider == LocationManager.GPS_PROVIDER || l.time - cur.time > 30_000 || l.accuracy < cur.accuracy) latest = l
+        if (cur == null || l.provider == LocationManager.GPS_PROVIDER || l.time - cur.time > 30_000 || l.accuracy < cur.accuracy) {
+            latest = l; onFix?.invoke(l)
+        }
     }
     override fun onProviderEnabled(provider: String) {}
     override fun onProviderDisabled(provider: String) {}

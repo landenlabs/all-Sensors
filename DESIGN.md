@@ -27,13 +27,14 @@ Mockups: `design/mockups/*.html` (interactive: hover a chart or the map) and `*.
 
 ## 2. Collection
 
-Two modes, both run as a **foreground service** (`RecordingService`) with an ongoing notification
+Three modes, all run as a **foreground service** (`RecordingService`) with an ongoing notification
 (live values, *Sample now*, *Stop*):
 
 | Mode | Default | How it waits between samples |
 |---|---|---|
-| **Log** (background) | every 5 min (1 min – 1 h) | CPU sleeps. An exact alarm (`setExactAndAllowWhileIdle`, or inexact if the user hasn't allowed exact alarms) wakes `SampleAlarmReceiver`, which signals the loop. A 20 s wake lock is held only while sampling. |
+| **Log** (background) | every 5 min (1 min – 1 h) | CPU sleeps. An exact alarm (`setExactAndAllowWhileIdle`, or inexact if the user hasn't allowed exact alarms) wakes `SampleAlarmReceiver`, which signals the loop. A 20 s wake lock is held only while sampling. With GPS on, it speeds up while moving (*Log faster while moving*): every 2 min above 20 mph and every 1 min above 60 mph, never slower than the chosen interval. Each GPS fix checks whether a sample is due, so the change takes effect within seconds. |
 | **Session** | every 10 s (1 – 60 s) | Holds a partial wake lock and delays between samples. GPS updates stream continuously. |
+| **Rolling** ("Last 24 h") | every ~5 min (1 – 30 min), keeps 24 h (6 h – 7 d) | Like Log, but always the **inexact** alarm (`setAndAllowWhileIdle`; Doze may batch it to ~10–15 min). One session is reused across restarts; samples older than the window are deleted after each insert, and the session start moves up. Location is passive only. On battery it backs off ×2 below 30 % or in Battery Saver, and ×4 with no mic below 15 %. |
 
 - **FGS type** is built from what's granted: `location` (GPS on and permitted), `microphone` (sound
   on and permitted), and `specialUse` on Android 14+ (pressure/light/battery). The manifest's
